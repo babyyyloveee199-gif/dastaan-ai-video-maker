@@ -19,7 +19,37 @@ $('stopRecord').addEventListener('click',()=>{if(recorder&&recorder.state!=='ina
 function loadImage(file){return new Promise((resolve,reject)=>{const im=new Image(),url=URL.createObjectURL(file);im.onload=()=>resolve({im,url});im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Image load failed'))};im.src=url})}
 function cover(ctx,img,w,h,p,motion){const scale=Math.max(w/img.width,h/img.height)*(motion==='none'?1:1+.10*p),sw=w/scale,sh=h/scale,pan=motion==='pan'||motion==='both',sx=pan?(img.width-sw)*p:(img.width-sw)/2,sy=pan?(img.height-sh)*(1-p):(img.height-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h)}
 function wrap(ctx,text,max){const lines=[];let line='';for(const word of text.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines.slice(0,6)}
-function paint(ctx,w,h,scene,index,p,imgs,motion,clean){if(imgs.length)cover(ctx,imgs[index%imgs.length].im,w,h,p,motion);else{const g=ctx.createLinearGradient(w*(.08+.2*p),0,w*(.9-.12*p),h);g.addColorStop(0,'#17142f');g.addColorStop(.48,'#3b315f');g.addColorStop(1,'#102b3d');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#d8caff';ctx.lineWidth=2;for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(w*(.15+i*.11),h*(.2+(i%3)*.2),w*(.08+p*.03),0,Math.PI*2);ctx.stroke()}ctx.restore()}const shade=ctx.createLinearGradient(0,h*.28,0,h);shade.addColorStop(0,'rgba(0,0,0,.08)');shade.addColorStop(1,'rgba(0,0,0,.86)');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=clean?5:16;ctx.font=(clean?'600 ':'800 ')+Math.round(w*(clean?.037:.047))+'px system-ui,sans-serif';const lines=wrap(ctx,scene,w*.84),lh=w*.062,base=h*.76-(lines.length-1)*lh/2;lines.forEach((line,i)=>ctx.fillText(line,w/2,base+i*lh,w*.86));ctx.shadowBlur=0;ctx.font='600 '+Math.round(w*.019)+'px system-ui';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText('DASTAAN  ✦',w/2,h*.94)}
+function scenePalette(scene){
+ const t=scene.toLowerCase();
+ const sets=[
+  {keys:['समुद्र','सागर','लहर','नदी','पानी','ocean','sea','river','water'],c:['#062d43','#087e8b','#061a36'],shape:'water'},
+  {keys:['जंगल','पेड़','पेड़','वन','forest','jungle','tree'],c:['#092f27','#28634a','#071b24'],shape:'forest'},
+  {keys:['रात','अंधेरा','अंधकार','रहस्य','भूत','डर','night','dark','mystery','ghost'],c:['#100d2c','#49306b','#07172e'],shape:'night'},
+  {keys:['रेगिस्तान','रेत','मरुस्थल','desert','sand'],c:['#6a321d','#c27a3a','#29172b'],shape:'desert'},
+  {keys:['अंतरिक्ष','तारा','चाँद','चांद','ग्रह','space','star','moon','planet'],c:['#090d2b','#303b78','#15102d'],shape:'space'},
+  {keys:['आग','ज्वाला','युद्ध','fire','flame','war'],c:['#40151d','#a8422c','#180d1a'],shape:'fire'},
+  {keys:['पहाड़','पहाड़','हिमालय','बर्फ','mountain','snow'],c:['#18334a','#66899b','#101c35'],shape:'mountain'}
+ ];
+ return sets.find(x=>x.keys.some(k=>t.includes(k)))||{c:['#17142f','#3b315f','#102b3d'],shape:'dream'};
+}
+function paint(ctx,w,h,scene,index,p,imgs,motion,clean){
+ if(imgs.length)cover(ctx,imgs[index%imgs.length].im,w,h,p,motion);
+ else{
+  const theme=scenePalette(scene),g=ctx.createLinearGradient(w*(.08+.2*p),0,w*(.9-.12*p),h);
+  g.addColorStop(0,theme.c[0]);g.addColorStop(.52,theme.c[1]);g.addColorStop(1,theme.c[2]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.save();
+  if(theme.shape==='water'){ctx.globalAlpha=.17;ctx.strokeStyle='#b9f4ff';for(let i=0;i<12;i++){ctx.beginPath();ctx.ellipse(w*(.5+Math.sin(i)*.08),h*(.24+i*.055),w*(.2+(i%4)*.04),h*.018,0,0,Math.PI*2);ctx.stroke()}}
+  else if(theme.shape==='forest'){ctx.globalAlpha=.28;ctx.fillStyle='#071b18';for(let i=0;i<15;i++){const x=i/14*w,th=h*(.18+(i%4)*.06);ctx.beginPath();ctx.moveTo(x,h*.72);ctx.lineTo(x-w*.045,h*.72-th);ctx.lineTo(x+w*.045,h*.72-th);ctx.closePath();ctx.fill()}}
+  else if(theme.shape==='space'||theme.shape==='night'){ctx.globalAlpha=.55;ctx.fillStyle='#fff';for(let i=0;i<65;i++){const x=((i*83)%997)/997*w,y=((i*137)%991)/991*h;ctx.beginPath();ctx.arc(x,y,(i%3)+.7,0,Math.PI*2);ctx.fill()}}
+  else if(theme.shape==='mountain'){ctx.globalAlpha=.32;ctx.fillStyle='#07182a';for(let i=0;i<5;i++){const x=w*(i*.25-.05);ctx.beginPath();ctx.moveTo(x,h*.78);ctx.lineTo(x+w*.16,h*(.25+(i%2)*.12));ctx.lineTo(x+w*.34,h*.78);ctx.closePath();ctx.fill()}}
+  else if(theme.shape==='fire'){ctx.globalAlpha=.18;ctx.fillStyle='#ffb16a';for(let i=0;i<9;i++){ctx.beginPath();ctx.ellipse(w*(.08+i*.11),h*(.62+Math.sin(i)*.07),w*.035,h*.15,0,0,Math.PI*2);ctx.fill()}}
+  else {ctx.globalAlpha=.12;ctx.strokeStyle='#d8caff';for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(w*(.15+i*.11),h*(.2+(i%3)*.2),w*(.08+p*.03),0,Math.PI*2);ctx.stroke()}}
+  ctx.restore();
+ }
+ const shade=ctx.createLinearGradient(0,h*.25,0,h);shade.addColorStop(0,'rgba(0,0,0,.02)');shade.addColorStop(.48,'rgba(0,0,0,.24)');shade.addColorStop(1,'rgba(0,0,0,.88)');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=clean?5:18;ctx.font=(clean?'600 ':'800 ')+Math.round(w*(clean?.037:.047))+'px system-ui,sans-serif';
+ const lines=wrap(ctx,scene,w*.84),lh=w*.062,base=h*.76-(lines.length-1)*lh/2;lines.forEach((line,i)=>ctx.fillText(line,w/2,base+i*lh,w*.86));
+ ctx.shadowBlur=0;ctx.font='600 '+Math.round(w*.019)+'px system-ui';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText('DASTAAN  ✦',w/2,h*.94);
+}
 async function decodeAudioFile(file,ctx){
  const data=await file.arrayBuffer();
  return await ctx.decodeAudioData(data.slice(0));
@@ -82,4 +112,10 @@ async function makeVideo(){
   btn.disabled=false;
  }
 }
+
+function srtTime(ms){const n=Math.max(0,Math.floor(ms));return [String(Math.floor(n/3600000)).padStart(2,'0'),String(Math.floor(n%3600000/60000)).padStart(2,'0'),String(Math.floor(n%60000/1000)).padStart(2,'0')].join(':')+','+String(n%1000).padStart(3,'0')}
+function downloadText(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$('downloadSrt').addEventListener('click',()=>{const scenes=split($('story').value);if(!scenes.length)return setStatus('पहले कहानी लिखें।');const ms=Number($('duration').value)*1000;const srt=scenes.map((line,i)=>(i+1)+'\n'+srtTime(i*ms)+' --> '+srtTime((i+1)*ms)+'\n'+line).join('\n\n');downloadText('dastaan-subtitles.srt',srt,'text/plain;charset=utf-8')});
+$('downloadScript').addEventListener('click',()=>{const story=$('story').value.trim();if(!story)return setStatus('पहले कहानी लिखें।');downloadText('dastaan-script.txt',story,'text/plain;charset=utf-8')});
+
 $('make').addEventListener('click',makeVideo);refresh();
