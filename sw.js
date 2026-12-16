@@ -1,6 +1,6 @@
 'use strict';
 const CACHE='dastaan-studio-v4';
-const CORE=['./','./index.html','./style.css?v=4','./app.js?v=4','./manifest.json'];
+const CORE=['./','./index.html','./style.css?v=4','./app.js?v=4','./manifest.json','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
 });
