@@ -20,11 +20,66 @@ function loadImage(file){return new Promise((resolve,reject)=>{const im=new Imag
 function cover(ctx,img,w,h,p,motion){const scale=Math.max(w/img.width,h/img.height)*(motion==='none'?1:1+.10*p),sw=w/scale,sh=h/scale,pan=motion==='pan'||motion==='both',sx=pan?(img.width-sw)*p:(img.width-sw)/2,sy=pan?(img.height-sh)*(1-p):(img.height-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h)}
 function wrap(ctx,text,max){const lines=[];let line='';for(const word of text.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines.slice(0,6)}
 function paint(ctx,w,h,scene,index,p,imgs,motion,clean){if(imgs.length)cover(ctx,imgs[index%imgs.length].im,w,h,p,motion);else{const g=ctx.createLinearGradient(w*(.08+.2*p),0,w*(.9-.12*p),h);g.addColorStop(0,'#17142f');g.addColorStop(.48,'#3b315f');g.addColorStop(1,'#102b3d');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#d8caff';ctx.lineWidth=2;for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(w*(.15+i*.11),h*(.2+(i%3)*.2),w*(.08+p*.03),0,Math.PI*2);ctx.stroke()}ctx.restore()}const shade=ctx.createLinearGradient(0,h*.28,0,h);shade.addColorStop(0,'rgba(0,0,0,.08)');shade.addColorStop(1,'rgba(0,0,0,.86)');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=clean?5:16;ctx.font=(clean?'600 ':'800 ')+Math.round(w*(clean?.037:.047))+'px system-ui,sans-serif';const lines=wrap(ctx,scene,w*.84),lh=w*.062,base=h*.76-(lines.length-1)*lh/2;lines.forEach((line,i)=>ctx.fillText(line,w/2,base+i*lh,w*.86));ctx.shadowBlur=0;ctx.font='600 '+Math.round(w*.019)+'px system-ui';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText('DASTAAN  ✦',w/2,h*.94)}
-async function makeVideo(){const scenes=split($('story').value);if(!scenes.length)return setStatus('पहले अपनी कहानी paste करें।');if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return setStatus('Latest Chrome browser में खोलें; video recording support नहीं मिला।');if(!voiceFile&&!musicFile)return setStatus('वीडियो silent बनेगा। आवाज़ के लिए narration record या upload करें; music optional है।');const btn=$('make');btn.disabled=true;$('progressWrap').hidden=false;if('speechSynthesis'in window)speechSynthesis.cancel();let imgs=[],audioCtx=null,stream=null,voiceEl=null,musicEl=null,voiceUrlTemp=null,musicUrlTemp=null,raf=0;
-try{setStatus('Images load हो रही हैं…',2);for(const f of imageFiles)imgs.push(await loadImage(f));const w=ratio==='portrait'?720:1280,h=ratio==='portrait'?1280:720,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d'),motion=$('motion').value,clean=$('style').value==='clean',sceneMs=Number($('duration').value)*1000;
-let voiceDuration=0;if(voiceFile){voiceUrlTemp=URL.createObjectURL(voiceFile);voiceEl=new Audio(voiceUrlTemp);voiceEl.preload='auto';await new Promise((resolve,reject)=>{voiceEl.onloadedmetadata=resolve;voiceEl.onerror=()=>reject(new Error('Narration audio पढ़ी नहीं जा सकी।'))});voiceDuration=Number.isFinite(voiceEl.duration)?voiceEl.duration*1000:0}
-let musicDuration=0;if(musicFile){musicUrlTemp=URL.createObjectURL(musicFile);musicEl=new Audio(musicUrlTemp);musicEl.loop=true;musicEl.preload='auto';await new Promise((resolve,reject)=>{musicEl.onloadedmetadata=resolve;musicEl.onerror=()=>reject(new Error('Music file पढ़ी नहीं जा सकी।'))});musicDuration=musicEl.duration}
-const total=Math.max(scenes.length*sceneMs,voiceDuration||0);audioCtx=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();const dest=audioCtx.createMediaStreamDestination();if(voiceEl){const src=audioCtx.createMediaElementSource(voiceEl),gain=audioCtx.createGain();gain.gain.value=1;src.connect(gain);gain.connect(dest)}if(musicEl){const src=audioCtx.createMediaElementSource(musicEl),gain=audioCtx.createGain();gain.gain.value=.18;src.connect(gain);gain.connect(dest)}
-stream=canvas.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const stopped=new Promise(resolve=>rec.onstop=resolve);rec.start(300);if(voiceEl){voiceEl.currentTime=0;await voiceEl.play()}if(musicEl){musicEl.currentTime=0;await musicEl.play()}setStatus('आपका वीडियो render हो रहा है…',5);const start=performance.now();await new Promise((resolve,reject)=>{function frame(now){const elapsed=now-start,idx=Math.min(scenes.length-1,Math.floor(elapsed/sceneMs)),p=(elapsed%sceneMs)/sceneMs;paint(ctx,w,h,scenes[idx],idx,p,imgs,motion,clean);const pct=Math.min(99,5+elapsed/total*94);setStatus('Scene '+(idx+1)+' / '+scenes.length+' — rendering…',pct);if(elapsed<total)raf=requestAnimationFrame(frame);else resolve()}try{raf=requestAnimationFrame(frame)}catch(e){reject(e)}});rec.stop();await stopped;const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});if(!blob.size)throw new Error('Video file खाली बनी।');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='dastaan-video.webm';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);setStatus('वीडियो तैयार! '+(blob.size/1048576).toFixed(1)+' MB — Downloads में देखें।',100);
-}catch(e){setStatus('वीडियो नहीं बन पाया: '+(e.message||'कृपया दोबारा कोशिश करें।'));}finally{cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());imgs.forEach(x=>URL.revokeObjectURL(x.url));if(voiceEl)voiceEl.pause();if(musicEl)musicEl.pause();if(audioCtx)try{await audioCtx.close()}catch(_){}if(voiceUrlTemp)URL.revokeObjectURL(voiceUrlTemp);if(musicUrlTemp)URL.revokeObjectURL(musicUrlTemp);btn.disabled=false}}
+async function decodeAudioFile(file,ctx){
+ const data=await file.arrayBuffer();
+ return await ctx.decodeAudioData(data.slice(0));
+}
+async function makeVideo(){
+ const scenes=split($('story').value);
+ if(!scenes.length)return setStatus('पहले अपनी कहानी paste करें।');
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return setStatus('Latest Chrome browser में खोलें; video recording support नहीं मिला।');
+ const btn=$('make');btn.disabled=true;$('progressWrap').hidden=false;
+ if('speechSynthesis'in window)speechSynthesis.cancel();
+ let imgs=[],audioCtx=null,stream=null,raf=0,voiceSource=null,musicSource=null;
+ try{
+  setStatus('Audio और visuals तैयार हो रहे हैं…',2);
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  const resumePromise=audioCtx.resume();
+  for(const f of imageFiles)imgs.push(await loadImage(f));
+  const voiceBuffer=voiceFile?await decodeAudioFile(voiceFile,audioCtx):null;
+  const musicBuffer=musicFile?await decodeAudioFile(musicFile,audioCtx):null;
+  await resumePromise;
+  const w=ratio==='portrait'?720:1280,h=ratio==='portrait'?1280:720,canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d'),motion=$('motion').value,clean=$('style').value==='clean',sceneMs=Number($('duration').value)*1000;
+  const voiceDuration=voiceBuffer?voiceBuffer.duration*1000:0,total=Math.max(scenes.length*sceneMs,voiceDuration);
+  const dest=audioCtx.createMediaStreamDestination();
+  if(voiceBuffer){voiceSource=audioCtx.createBufferSource();voiceSource.buffer=voiceBuffer;const gain=audioCtx.createGain();gain.gain.value=1;voiceSource.connect(gain);gain.connect(dest)}
+  if(musicBuffer){musicSource=audioCtx.createBufferSource();musicSource.buffer=musicBuffer;musicSource.loop=true;const gain=audioCtx.createGain();gain.gain.value=.18;musicSource.connect(gain);gain.connect(dest)}
+  stream=canvas.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const stopped=new Promise(resolve=>rec.onstop=resolve);
+  rec.start(300);
+  const audioStart=audioCtx.currentTime+.08;
+  if(voiceSource)voiceSource.start(audioStart);
+  if(musicSource)musicSource.start(audioStart);
+  setStatus('आपका वीडियो render हो रहा है…',5);
+  const start=performance.now();
+  await new Promise((resolve,reject)=>{
+   function frame(now){
+    const elapsed=now-start,idx=Math.min(scenes.length-1,Math.floor(elapsed/sceneMs)),p=(elapsed%sceneMs)/sceneMs;
+    paint(ctx,w,h,scenes[idx],idx,p,imgs,motion,clean);
+    setStatus('Scene '+(idx+1)+' / '+scenes.length+' — rendering…',Math.min(99,5+elapsed/total*94));
+    if(elapsed<total)raf=requestAnimationFrame(frame);else resolve();
+   }
+   try{raf=requestAnimationFrame(frame)}catch(e){reject(e)}
+  });
+  rec.stop();await stopped;
+  const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});
+  if(!blob.size)throw new Error('Video file खाली बनी।');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='dastaan-video.webm';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
+  setStatus('वीडियो तैयार! '+(blob.size/1048576).toFixed(1)+' MB — Downloads में देखें।',100);
+ }catch(e){setStatus('वीडियो नहीं बन पाया: '+(e.message||'कृपया दोबारा कोशिश करें।'))}
+ finally{
+  cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());
+  imgs.forEach(x=>URL.revokeObjectURL(x.url));
+  if(voiceSource)try{voiceSource.stop()}catch(_){}
+  if(musicSource)try{musicSource.stop()}catch(_){}
+  if(audioCtx)try{await audioCtx.close()}catch(_){}
+  btn.disabled=false;
+ }
+}
 $('make').addEventListener('click',makeVideo);refresh();
