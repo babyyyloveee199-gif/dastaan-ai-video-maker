@@ -11,10 +11,13 @@ A mobile-first, browser-based Hindi story-to-video editor.
 - 9:16 vertical and 16:9 landscape formats.
 - Slow zoom/pan animation, cinematic or clean subtitle styling.
 - WebM export using the browser's Canvas, MediaRecorder and Web Audio APIs.
+- Story-aware cinematic backgrounds (water, forest, night, desert, space, fire and mountain themes) when no photos are supplied.
+- Downloadable SRT subtitles and plain-text script.
+- Installable PWA shell with a service worker for offline app-shell caching.
 - Silent video export is also supported.
 
 ## Use
-Open the hosted GitHub Pages site in a current Android Chrome or desktop Chrome browser. Enter a story, optionally record/upload narration and music, optionally add photos, choose the format, then tap **वीडियो बनाएं**. The resulting `dastaan-video.webm` downloads to the device.
+Open the hosted GitHub Pages site in a current Android Chrome or desktop Chrome browser. On supported browsers, use the browser menu's **Install app** or **Add to Home screen** option. Enter a story, optionally record/upload narration and music, optionally add photos, choose the format, then tap **वीडियो बनाएं**. The resulting `dastaan-video.webm` downloads to the device.
 
 For microphone recording, allow microphone permission. If the browser cannot decode a selected audio format, convert it to MP3 or WAV and try again.
 
