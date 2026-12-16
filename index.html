@@ -1,42 +1,7 @@
-<!doctype html>
-<html lang="hi">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10131d"><link rel="manifest" href="manifest.json">
-<title>Dastaan AI Video Maker</title><link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><div class="brand"><span class="spark">✦</span><div><b>DASTAAN</b><small>AI VIDEO MAKER</small></div></div><span class="tag">FREE BETA</span></header>
-<main>
-<section class="hero"><p class="eyebrow">YOUR STORY. YOUR CINEMA.</p><h1>Narration se<br><em>video banao.</em></h1><p class="muted">Apni kahani, photos aur voice recording se vertical ya YouTube video taiyar karein.</p></section>
-<section class="panel">
-<div class="step">01 <b>NARRATION</b></div>
-<textarea id="story" placeholder="Apni Hindi ya English narration yahan paste karein..."></textarea>
-<div class="hint"><span id="chars">0 characters</span><span id="scenes">0 scenes</span></div>
-</section>
-<section class="panel">
-<div class="step">02 <b>VISUALS</b></div>
-<label class="upload">＋ Photos / images add karein<input id="images" type="file" accept="image/*" multiple></label>
-<div id="imageList" class="image-list">Abhi koi image select nahi ki gayi.</div>
-<p class="note">Free version mein apni photos/images use karein. AI image generation abhi integrated nahi hai.</p>
-</section>
-<section class="panel">
-<div class="step">03 <b>VOICE RECORDING</b></div>
-<label class="upload">＋ Narration audio add karein (MP3 / WAV)<input id="audio" type="file" accept="audio/*"></label>
-<div id="audioName" class="note">Audio optional hai. Audio ke bina video silent export hoga.</div>
-</section>
-<section class="panel">
-<div class="step">04 <b>VIDEO SETTINGS</b></div>
-<div class="choices"><button class="choice active" data-ratio="portrait">9:16 Shorts</button><button class="choice" data-ratio="landscape">16:9 YouTube</button></div>
-<label class="field">Har scene ka duration <select id="duration"><option value="4">4 seconds</option><option value="5" selected>5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option></select></label>
-<label class="field">Text style <select id="style"><option value="cinema">Cinematic</option><option value="clean">Clean subtitles</option></select></label>
-</section>
-<section class="panel">
-<div class="step">05 <b>SCENE PREVIEW</b></div><div id="preview" class="preview">Narration likhne par scenes yahan dikhengi.</div>
-</section>
-<button id="make" class="primary">✦  CREATE VIDEO (WEBM)</button>
-<div id="status" class="status">Ready. Pehle narration aur visuals add karein.</div>
-<div class="legal">Free-first prototype • Rendering aapke phone ke browser mein hoti hai. Bade videos par phone ki memory aur battery ka asar ho sakta hai.</div>
-</main>
-<script src="app.js"></script>
-</body></html>
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131d"><title>Dastaan AI Video Maker</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="brand">✦ <span><b>DASTAAN</b><small>VIDEO MAKER</small></span></div><span class="tag">FREE BETA</span></header><main><section class="hero"><p class="eyebrow">YOUR STORY. YOUR CINEMA.</p><h1>Narration se<br><em>video banao.</em></h1><p class="muted">Script paste karein. Photos optional hain. Animated scenes aur voice preview taiyar karein.</p></section>
+<section class="panel"><div class="step">01 <b>NARRATION SCRIPT</b></div><textarea id="story" placeholder="Apni Hindi ya English narration yahan paste karein..."></textarea><div class="hint"><span id="chars">0 characters</span><span id="scenes">0 scenes</span></div><div class="inline"><button id="speak" class="secondary">▶ Narration suno</button><button id="stopSpeak" class="secondary">■ Roko</button></div><p class="note">Voice preview phone/browser ki available voice se chalega. Exported video mein voice lane ke liye audio recording upload karein.</p></section>
+<section class="panel"><div class="step">02 <b>VISUALS (OPTIONAL)</b></div><label class="upload">＋ Photos / images add karein<input id="images" type="file" accept="image/*" multiple></label><div id="imageList" class="note">Photo zaroori nahi — bina photo animated gradient scenes banengi.</div><label class="field">Scene motion<select id="motion"><option value="zoom">Slow cinematic zoom</option><option value="pan">Pan / movement</option><option value="both">Zoom + pan</option><option value="none">No motion</option></select></label><p class="note">AI-generated images abhi integrated nahi hain.</p></section>
+<section class="panel"><div class="step">03 <b>VOICE / MUSIC AUDIO</b></div><label class="upload">＋ Audio file add karein (MP3 / WAV)<input id="audio" type="file" accept="audio/*"></label><div id="audioName" class="note">Optional. Uploaded audio exported video mein include hogi.</div></section>
+<section class="panel"><div class="step">04 <b>VIDEO SETTINGS</b></div><div class="choices"><button class="choice active" data-ratio="portrait">9:16 Shorts</button><button class="choice" data-ratio="landscape">16:9 YouTube</button></div><label class="field">Har scene duration<select id="duration"><option value="4">4 seconds</option><option value="5" selected>5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option></select></label><label class="field">Text style<select id="style"><option value="cinema">Cinematic</option><option value="clean">Clean subtitles</option></select></label></section>
+<section class="panel"><div class="step">05 <b>SCENE PREVIEW</b></div><div id="preview" class="preview">Narration likhne par scenes yahan dikhengi.</div></section><button id="make" class="primary">✦ CREATE VIDEO (WEBM)</button><div id="status" class="status">Ready. Narration paste karke video banayein.</div><p class="legal">Browser-based renderer • WebM export (MP4 nahi). AI video generation nahi. Lambi videos phone ki memory/battery use kar sakti hain.</p></main><script src="app.js"></script></body></html>
